@@ -1,4 +1,4 @@
-const CACHE = 'home-1', SHELL = ['./', './app.js', './config.js', './manifest.json', './icone-192.png'];
+const CACHE = 'home-2', SHELL = ['./', './app.js', './config.js', './manifest.json', './icone-192.png'];
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== CACHE).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 const mine = u => u.origin === location.origin || u.href.startsWith('https://www.gstatic.com/firebasejs/') || u.hostname.startsWith('fonts.');

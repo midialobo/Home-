@@ -28,17 +28,23 @@ const db = {
 };
 
 // As limpezas iniciais chegam por um link de uso único (#inicio=...), nunca pelo código, que é público
-const seed = location.hash.startsWith('#inicio=') ? location.hash.slice(8) : null;
-if (seed) history.replaceState(null, '', location.pathname);
+let seed = null;
+try { // guarda até a carga dar certo, mesmo se a página recarregar antes do login
+  if (location.hash.startsWith('#inicio=')) { localStorage.setItem('inicio', location.hash.slice(8)); }
+  seed = localStorage.getItem('inicio');
+} catch { if (location.hash.startsWith('#inicio=')) seed = location.hash.slice(8); }
+if (location.hash.startsWith('#inicio=')) history.replaceState(null, '', location.pathname + '#limpeza');
 async function firstTime() {
   if (!seed) return;
   const m = doc(fs, 'meta/inicio');
-  if ((await getDocFromServer(m)).exists()) return;
+  const forget = () => { try { localStorage.removeItem('inicio'); } catch {} };
+  if ((await getDocFromServer(m)).exists()) return forget();
   const list = JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(decodeURIComponent(seed)), c => c.charCodeAt(0))));
   const b = writeBatch(fs);
   list.forEach(([id, name, months, days, next], i) => b.set(doc(fs, 'tasks/' + id), {name, months, days, next, last: null, pos: i + 1}));
   b.set(m, {feito: true});
   await b.commit();
+  forget();
 }
 
 const installed = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
@@ -61,13 +67,17 @@ async function bell(user) {
   };
 }
 
+const problem = t => { $('warn').textContent = t; $('warn').hidden = false; };
 let started = false;
 onAuthStateChanged(auth, async user => {
   $('login').hidden = !!user;
   if (!user || started) return;
   started = true;
-  if (navigator.onLine) await firstTime().catch(() => {});
   window.dbReady(db);
+  try { await getDocFromServer(doc(fs, 'meta/inicio')); await firstTime(); }
+  catch (x) { if (navigator.onLine) problem(x.code === 'permission-denied'
+    ? 'O e-mail ' + user.email + ' entrou, mas não está liberado nas regras do banco.'
+    : 'Não foi possível carregar os dados (' + (x.code || x.message) + ').'); }
   bell(user).catch(() => {});
 });
 $('lform').addEventListener('submit', async e => {
