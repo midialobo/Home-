@@ -114,9 +114,9 @@ let db=null,tasks=[],edit=null,undoFn=null,tm,loaded=false,quiet=0,mode=false;
 function render(){
  const f=document.activeElement?.id,due=t=>ok(t.next)&&t.next<=today();
  tasks.sort((a,b)=>due(b)-due(a)||(+a.pos||0)-(+b.pos||0));
- $('list').innerHTML=tasks.map(t=>{const i=esc(t.id),n=esc(t.name);return `<li class="${due(t)?'due':''}"><button class="main" id="b-${i}" data-id="${i}" aria-label="${mode?'Editar':'Limpei'}: ${n}, ${br(t.next)}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${mode?'<path d="M5 19l1-4L16 5l3 3L9 18z"/>':'<path d="M5 13l4.500 4.500L19 7"/>'}</svg></i><span><b>${n}</b><span>${br(t.next)||'Definir data'}</span></span></button>${ok(t.next)?`<button class="later" id="a-${i}" data-later="${i}" aria-label="Adiar ${n}">Adiar</button>`:''}</li>`}).join('')+(mode?'<li><button class="main" id="add"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i><b>Adicionar limpeza</b></button></li>':'');
+ $('list').innerHTML=tasks.map(t=>{const i=esc(t.id),n=esc(t.name);return `<li class="${due(t)?'due':''}"><button class="main" id="b-${i}" data-id="${i}" aria-label="${mode?'Editar':'Limpei'}: ${n}, ${br(t.next)}"><i><svg viewBox="0 0 24 24" aria-hidden="true">${mode?'<path d="M5 19l1-4L16 5l3 3L9 18z"/>':'<path d="M5 13l4.500 4.500L19 7"/>'}</svg></i><span><b>${n}</b><span>${br(t.next)||'Definir data'}</span></span></button>${ok(t.next)?`<button class="later" id="a-${i}" data-later="${i}" aria-label="Adiar ${n}">Adiar</button>`:''}</li>`}).join('')+'<li><button class="main" id="add"><i><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></i><b>Adicionar limpeza</b></button></li>';
  if(f)$(f)?.focus({preventScroll:true});
- if(loaded){$('msg').hidden=!mode&&tasks.length>0;$('msg').textContent=mode?'Toque em uma limpeza para mudar.':'Nenhuma limpeza ainda. Toque em Editar para adicionar.'}
+ if(loaded){$('msg').hidden=!mode&&tasks.length>0;$('msg').textContent=mode?'Toque em uma limpeza para mudar.':'Nenhuma limpeza ainda.'}
 }
 function toast(s,u){$('tt').textContent=s;undoFn=u||null;$('undo').hidden=!u;$('toast').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('toast').hidden=true,8000)}
 const FAIL='Não foi possível salvar. Confira a internet.';
