@@ -1,0 +1,24 @@
+name: Aviso de limpeza
+on:
+  schedule:
+    - cron: '23 11 * * 5,6' # sexta e sábado, 8h23 em São Paulo
+  workflow_dispatch:
+    inputs:
+      teste: {description: Mandar uma notificação de teste, type: boolean, default: true}
+permissions: {contents: read, actions: write}
+jobs:
+  avisar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: 20}
+      - run: npm install --prefix aviso
+      - run: node aviso/enviar.mjs
+        env:
+          FIREBASE_CHAVE: ${{ secrets.FIREBASE_CHAVE }}
+          TESTE: ${{ inputs.teste || 'false' }}
+      - name: Manter o agendamento ligado
+        if: always()
+        run: gh workflow enable aviso.yml --repo "$GITHUB_REPOSITORY"
+        env: {GH_TOKEN: '${{ github.token }}'}
